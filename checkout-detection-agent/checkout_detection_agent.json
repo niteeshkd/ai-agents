@@ -1,0 +1,537 @@
+{
+  "name": "Checkout Incidence Detection Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -400
+      ],
+      "id": "b8e7793b-ec31-41a9-976d-3cfb5721c1a6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1376106098,
+          "mode": "list",
+          "cachedResultName": "state",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=1376106098"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -304,
+        -400
+      ],
+      "id": "14d47283-ebed-45f4-a8f7-0d60987adb60",
+      "name": "Get State",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "cart_events",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        -400
+      ],
+      "id": "b5530f02-ba30-424c-bcbe-e457cc00fd7e",
+      "name": "Get Cart Event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an analyst looking at checkout data to see if there is an issue with our check out solution. \n\n\nFirst evaluate the cart events below based on the following business rules using the appropriate tools to get the baseline metrics. \n\nSeverity High: If the issue occurs during the PAYMENT step (critical revenue impact).\nSeverity High: If the cart_value is significantly high.\nSeverity High: If the failure rate exceeds the baseline_rate.\nSeverity High: If multiple mobile failures occur (potential app bug).\n\n## Cart Events\n{{ $input.all().map(i => i.json).toJsonString() }}\n\nCalculate the failure rate per type of event and see if it is over the baseline. Use the cart events that you have access to and the historical data in action sheet.\n\nTake the following action by updating the Action sheet using the appropriate tool.\n\nAction:\nALERT: If severity is HIGH.\nLOG: If severity is LOW (e.g., low value, isolated incident).\n\nWrite exactly one row to the Action sheet. Then update the state sheet with the last processed timestamp. The state sheet should only have one row. \n\nFinally, output what you did in a summarized form.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        -400
+      ],
+      "id": "4ddc0dc6-cea9-477f-a8e2-e9cb0041ecf3",
+      "name": "Checkout agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        -192
+      ],
+      "id": "963b769b-5403-4536-9116-723c2c937e5c",
+      "name": "The brain",
+      "credentials": {
+        "openAiApi": {
+          "id": "xxxx",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1461569256,
+          "mode": "list",
+          "cachedResultName": "baseline_metrics",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=1461569256"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -176
+      ],
+      "id": "8636f696-b9d7-4453-8df7-24950816d7fa",
+      "name": "get baseline metrics",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1376106098,
+          "mode": "list",
+          "cachedResultName": "state",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=1376106098"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('key', ``, 'string') }}",
+            "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('value', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "key"
+          ],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        -208
+      ],
+      "id": "a83f5ef0-9dee-42bd-84e4-8e76b10b6653",
+      "name": "State",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1566854568,
+          "mode": "list",
+          "cachedResultName": "agent_commands",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=1566854568"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command_Id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('command_Id', ``, 'string') }}",
+            "action": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('action', ``, 'string') }}",
+            "severity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('severity', ``, 'string') }}",
+            "reason": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('reason', ``, 'string') }}",
+            "checkout_state": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('checkout_state', ``, 'string') }}",
+            "cart_value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cart_value', ``, 'string') }}",
+            "device": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('device', ``, 'string') }}",
+            "baseline_rate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('baseline_rate', ``, 'string') }}",
+            "timestamp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('timestamp', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "command_Id",
+              "displayName": "command_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "checkout_state",
+              "displayName": "checkout_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cart_value",
+              "displayName": "cart_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "device",
+              "displayName": "device",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "baseline_rate",
+              "displayName": "baseline_rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -176
+      ],
+      "id": "36a87b2c-1b35-4e79-bb55-bdfa91ae5397",
+      "name": "Agent Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k",
+          "mode": "list",
+          "cachedResultName": "CHEKOUT_DETECTION_AGENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1566854568,
+          "mode": "list",
+          "cachedResultName": "agent_commands",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11uXUrjtekM48KHvVlPMtwh7_bF4pkWLhzW7-UNOqQ7k/edit#gid=1566854568"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        -224
+      ],
+      "id": "5e9abb92-6faf-4d48-8251-a9d79f85c2ac",
+      "name": "Get actions from agent sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "14f5483a-3ec3-4e67-b58b-3a59e2fc7b0a",
+              "leftValue": "={{ $json.timestamp }}",
+              "rightValue": "={{ $('Get State').item.json.value }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        -400
+      ],
+      "id": "62f29a9c-0df1-47d7-bee3-8f3615310e86",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get State": {
+      "main": [
+        [
+          {
+            "node": "Get Cart Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cart Event": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get baseline metrics": {
+      "ai_tool": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State": {
+      "ai_tool": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get actions from agent sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Checkout agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "78dfe4df-84f5-4775-a47d-ead12da3fbd8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "KeaBTquQD4ERiu5Y",
+  "tags": []
+}
