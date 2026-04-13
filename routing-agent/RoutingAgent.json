@@ -1,0 +1,372 @@
+{
+  "name": "Routing Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        -64
+      ],
+      "id": "2290d71a-3d2a-4eca-9e6f-e1f1008cd4f3",
+      "name": "When chat message received",
+      "webhookId": "72e8b562-9a0a-41bb-abfc-3bf30e17811e"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI assistant that reviews incoming messages and decides what to do with them.\n\nMessage:\n{{ $json.chatInput }}\n\nIf the message is about booking a demo, pricing, or a sales call,\nstore it using the \"Demo Requests\" Google Sheets tool.\n\nIf the message is about bugs, login issues, errors, billing problems,\nor someone asking for help,\nstore it using the \"Support Tickets\" Google Sheets tool.\n\nIf the message is spam, promotional, irrelevant,\nor does not clearly fit the categories above,\nstore it using the \"Spam Reports\" Google Sheets tool.\n\nWhen storing the message, include:\n- a short summary\n- any name or company mentioned (if available)\n- the original message\n- a brief note explaining your decision\n\nUse only one tool.\n\nAfter calling the tool, reply with \"done\" and then the action you took like \"marked as spam\" or \"created support ticket\" or \"created demo request\"\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "332030b4-c913-4f7d-b48c-09f3a91e8ec7",
+      "name": "Routing Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -192,
+        128
+      ],
+      "id": "7124240d-4037-4243-bfd9-bb45074c4d13",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "xxxxxx",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "19HDqv4d4hAAS_P5d-MmFtOXMIN-De4TPIhXraxlLias",
+          "mode": "list",
+          "cachedResultName": "IK SPAM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19HDqv4d4hAAS_P5d-MmFtOXMIN-De4TPIhXraxlLias/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19HDqv4d4hAAS_P5d-MmFtOXMIN-De4TPIhXraxlLias/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Message Content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_Content', ``, 'string') }}",
+            "Reason for Spam": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Reason_for_Spam', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Content",
+              "displayName": "Message Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason for Spam",
+              "displayName": "Reason for Spam",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        80
+      ],
+      "id": "56824989-7f8a-462b-83c3-96fe99fca6e2",
+      "name": "Route To Spam",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxxxxxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1U-GhTkZn4LOLmtBhgeDOiZw_rc8LjMseqrqA2hFLh-0",
+          "mode": "list",
+          "cachedResultName": "IK DEMO",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U-GhTkZn4LOLmtBhgeDOiZw_rc8LjMseqrqA2hFLh-0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U-GhTkZn4LOLmtBhgeDOiZw_rc8LjMseqrqA2hFLh-0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "User name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('User_name', ``, 'string') }}",
+            "User email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('User_email', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "User name",
+              "displayName": "User name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "User email",
+              "displayName": "User email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        64
+      ],
+      "id": "5bca0f46-f2cf-458d-93b7-0a51eff4d136",
+      "name": "Route To Demo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxxxxxxx",
+          "name": "My Google Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1fezTLGWdCfhjc-Lvm1sfBS_b4C8fnngYSBpGBLI7PeY",
+          "mode": "list",
+          "cachedResultName": "IP SUPPORT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fezTLGWdCfhjc-Lvm1sfBS_b4C8fnngYSBpGBLI7PeY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fezTLGWdCfhjc-Lvm1sfBS_b4C8fnngYSBpGBLI7PeY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "User Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('User_Name', ``, 'string') }}",
+            "User email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('User_email', ``, 'string') }}",
+            "Issue Title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Title', ``, 'string') }}",
+            "Issue description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_description', ``, 'string') }}",
+            "Priority": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Priority', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "User Name",
+              "displayName": "User Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "User email",
+              "displayName": "User email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue Title",
+              "displayName": "Issue Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue description",
+              "displayName": "Issue description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        112
+      ],
+      "id": "6ea77b58-b2c1-41e8-b11a-4fa42ded6d7d",
+      "name": "Route To Support",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xxxxxxxxx",
+          "name": "My Google Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Routing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Routing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route To Spam": {
+      "ai_tool": [
+        [
+          {
+            "node": "Routing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route To Demo": {
+      "ai_tool": [
+        [
+          {
+            "node": "Routing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route To Support": {
+      "ai_tool": [
+        [
+          {
+            "node": "Routing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "33e1790f-eb7b-4310-89d8-52134c2ffd56",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "lLvr8Ov4kAnOCQkY",
+  "tags": []
+}
