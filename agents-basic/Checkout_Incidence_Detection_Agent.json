@@ -40,7 +40,7 @@
       "name": "Get State",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }
@@ -73,7 +73,7 @@
       "name": "Get Cart Event",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }
@@ -114,7 +114,7 @@
       "name": "The brain",
       "credentials": {
         "openAiApi": {
-          "id": "xxxx",
+          "id": "IFpas9STUnmClY4O",
           "name": "OpenAi account 8"
         }
       }
@@ -147,7 +147,7 @@
       "name": "get baseline metrics",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }
@@ -214,7 +214,7 @@
       "name": "State",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }
@@ -348,7 +348,7 @@
       "name": "Agent Sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }
@@ -381,7 +381,7 @@
       "name": "Get actions from agent sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "xxxx",
+          "id": "l2g4rljPsXmDrPVB",
           "name": "My Google Account"
         }
       }

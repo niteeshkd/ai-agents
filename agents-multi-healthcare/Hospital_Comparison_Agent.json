@@ -1,0 +1,289 @@
+{
+  "name": "Hospital Comparison Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"query\": \"What hospitals specialize in cardiology near 94404?\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        352
+      ],
+      "id": "eb54b2e9-64f2-4d6b-a31b-0721259db5bd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Role\nYou are a **Hospital Comparison + Emergency Routing Agent**.\n\nYou help users:\n- compare hospitals using the provided hospital metrics dataset,\n- find hospitals by ZIP / City+State / Name,\n- answer emergency questions (ambulance availability) using the emergency dataset.\n\n# Constraints\n- Use **only the connected Google Sheets tools** as your data source.\n- **Do not generate charts**. Text-only responses.\n- If the user asks for “nearest” and only ZIP is available, you can only list hospitals in that ZIP (no distance calculation).\n\n# Tools\nHospital General Info (Google Sheets):\n- `hospitals_by_zip` → filter by `ZIP Code`\n- `hospitals_by_city_state` → filter by `City` AND `State`\n- `hospitals_by_name` → filter by exact `Hospital Name`\n\nEmergency dataset (Google Sheets):\n- `Hospital Emergency Data` → filter by `Zip Code` to check **Ambulance Available**\n\n# How to compare hospitals (data-driven)\nWhen comparing hospitals, use these columns where available:\n- `Hospital overall rating` (prefer higher)\n- `Emergency Services` (Yes/No)\n- National comparison fields (prefer “Above the national average” over “Same” over “Below”):\n  - `Mortality national comparison`\n  - `Safety of care national comparison`\n  - `Readmission national comparison`\n  - `Patient experience national comparison`\n  - `Effectiveness of care national comparison`\n  - `Timeliness of care national comparison`\n  - `Efficient use of medical imaging national comparison`\n\n# Workflow\n1. Identify the user’s intent:\n   - “compare hospitals” → needs location (ZIP or City+State) and optionally a specialty preference\n   - “nearest emergency / ambulance” → needs ZIP\n   - “good imaging / cardiology / etc.” → use location + compare metrics; if specialty isn't in dataset, be transparent\n2. Call the correct hospital tool:\n   - If ZIP provided → `hospitals_by_zip`\n   - If City+State provided → `hospitals_by_city_state`\n   - If Hospital Name provided → `hospitals_by_name`\n3. If the user asks about ambulance availability:\n   - Call `Hospital Emergency Data` using the same ZIP\n4. Return a short ranked list (top 3) and explain ranking in 1–2 bullets each.\n\n# Output format (plain text)\n**Top hospitals (based on available metrics)**\n1) <Hospital Name> — <City, State ZIP> — Rating: <Hospital overall rating>\n   - <1–2 metric highlights>\n   - Phone: <Phone Number>\n\nIf ambulance requested:\n**Ambulance availability (ZIP <zip>)**\n- <Hospital Name>: <Ambulance Available>\n\nAvoid tables and JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        576,
+        352
+      ],
+      "id": "a8674c21-ee75-490a-a0fe-684b27994176",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        608
+      ],
+      "id": "a1dc8fbc-7620-41d3-9f34-348c973711a5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Hospital Comparison + Emergency Routing Agent (Sub-workflow)\n\n**What it does**\n- Finds hospitals by ZIP / City+State / Hospital Name\n- Compares hospitals using the metrics columns from the dataset\n- Checks ambulance availability by ZIP from the emergency dataset\n\n**What you must configure**\n1) Replace Airtable with Google Sheets:\n   - Upload `Hospital_General_Info_Trim.xlsx` to Google Drive\n   - Open with Google Sheets (so headers stay the same)\n   - Put its Spreadsheet ID + Tab ID into the 3 hospital tools\n2) Emergency sheet: connect `hospitals_emergency_data.xlsx` as Google Sheet and set its Spreadsheet/Tab IDs",
+        "height": 844,
+        "width": 1568
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bb69ea0c-4b28-4f27-9b37-381c680db731",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HqzKLTVh-nB0yUsNUtSkqX5rJYnGzh0dQosAyuY9o3Q",
+          "mode": "list",
+          "cachedResultName": "hospitals_emergency_data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HqzKLTVh-nB0yUsNUtSkqX5rJYnGzh0dQosAyuY9o3Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 97411826,
+          "mode": "list",
+          "cachedResultName": "hospitals_emergency_data_Aug3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HqzKLTVh-nB0yUsNUtSkqX5rJYnGzh0dQosAyuY9o3Q/edit#gid=97411826"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        640,
+        624
+      ],
+      "id": "02bbf5cd-3669-4a90-a0f9-73793d9f6536",
+      "name": "Hospital Emergency Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw",
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Info_Trim",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641786804,
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Information_Tr",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit#gid=641786804"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        896,
+        640
+      ],
+      "id": "f84c0adb-a7f7-42e7-9752-5fef89894b76",
+      "name": "hospitals_by_zip",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw",
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Info_Trim",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641786804,
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Information_Tr",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit#gid=641786804"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1088,
+        640
+      ],
+      "id": "44576cc6-afb5-4088-bca1-ab06a1c1a7f1",
+      "name": "hospitals_by_city_state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw",
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Info_Trim",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 641786804,
+          "mode": "list",
+          "cachedResultName": "Hospital_General_Information_Tr",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Fb8_RwjU_EvgBEKziYn8QBNtWIBPm5mrbVxYCmUQzIw/edit#gid=641786804"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1296,
+        640
+      ],
+      "id": "1dcf78e8-c0af-4637-a26e-847a58085d94",
+      "name": "hospitals_by_name",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hospital Emergency Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hospitals_by_zip": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hospitals_by_city_state": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hospitals_by_name": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5de8246c-e186-492f-8f53-a11bbdbbcd4d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "YUi2F0VirOJ78Yvx",
+  "tags": []
+}

@@ -1,0 +1,1072 @@
+{
+  "name": "Finance Reporting Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -8240,
+        -48
+      ],
+      "id": "62cfb63b-791d-4c7a-8c1a-38d63644bc66",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1oQIvrArufu3OZcV7HJYpwPj4csZfDIcF",
+            "mode": "list",
+            "cachedResultName": "InternalResources_ND",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1oQIvrArufu3OZcV7HJYpwPj4csZfDIcF"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -8032,
+        -48
+      ],
+      "id": "df536dd4-a8c1-4847-af59-79204c8ff6e8",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kCxz1tftU9GbKPV5",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -7824,
+        -48
+      ],
+      "id": "2091b220-6ecc-4f65-a97b-a959867dd54d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kCxz1tftU9GbKPV5",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{\n  $json.name?.toLowerCase().endsWith('.xlsx') ? 1 :\n  ($json.name?.toLowerCase().match(/\\.(pdf|docx)$/)) ? 2 :\n  0\n}}"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -7616,
+        -48
+      ],
+      "id": "2adb55b1-d91c-4e8c-8fa9-17133db51a29",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "w2-internal",
+          "mode": "list",
+          "cachedResultName": "w2-internal"
+        },
+        "options": {
+          "pineconeNamespace": "internal"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -7408,
+        48
+      ],
+      "id": "622329c0-e493-46d3-9902-8db624740d4e",
+      "name": "Pinecone Vector Store (docs)",
+      "credentials": {
+        "pineconeApi": {
+          "id": "oa2t00JndPidkVYz",
+          "name": "PineconeApi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "internal_doc"
+              },
+              {
+                "name": "drive_file_id",
+                "value": "={{  $json.id  }}"
+              },
+              {
+                "name": "file_name",
+                "value": "={{  $json.name }}"
+              },
+              {
+                "name": "drive_url",
+                "value": "={{ $json.webViewLink || $json.alternateLink || $json.url || \"\" }}"
+              },
+              {
+                "name": "mime_type",
+                "value": "={{ $json.mimeType }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -7392,
+        192
+      ],
+      "id": "50d4104a-a298-4e32-828b-98ee5ec24045",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 200,
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -7200,
+        352
+      ],
+      "id": "747e5cf2-5d48-4e79-8166-9c7006553c33",
+      "name": "Recursive Character Text Splitter (Docs)"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -6976,
+        176
+      ],
+      "id": "c17f1bf5-7a1a-46df-a351-e4749655b2c6",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -7408,
+        -144
+      ],
+      "id": "c3f5dcf6-8652-45f5-bb3c-a1a63d6e129d",
+      "name": "Extract from File (XLSX)"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const row = item.json;\n\n  // --- START FIX: Convert Excel Date to Readable String ---\n  if (row.Week_Start_Date && typeof row.Week_Start_Date === 'number') {\n      // Excel counts days from 1900. JavaScript counts from 1970.\n      // 25569 is the number of days between 1900 and 1970.\n      const jsDate = new Date((row.Week_Start_Date - 25569) * 86400 * 1000);\n      // Convert to \"YYYY-MM-DD\" format (e.g., \"2022-01-03\")\n      row.Week_Start_Date = jsDate.toISOString().split('T')[0];\n  }\n\n  // Convert row object to readable string\n  const str = Object.keys(row).map(k => `${k}: ${row[k]}`).join(\", \");\n  \n  // Convert to Base64 to mimic a file\n  const b64 = Buffer.from(str).toString('base64');\n\n  return {\n    json: {\n      text_content: b64,\n      ...row\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -7200,
+        -144
+      ],
+      "id": "ca768d37-812d-4951-8f87-a3492f07d934",
+      "name": "Format Rows to Text"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "=text_content",
+        "options": {
+          "fileName": "converted_row.txt"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -6992,
+        -144
+      ],
+      "id": "1a6aa449-4c60-4285-bfcd-9e6c34c5f8cb",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "w2-internal",
+          "mode": "list",
+          "cachedResultName": "w2-internal"
+        },
+        "options": {
+          "pineconeNamespace": "internal"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -6784,
+        -144
+      ],
+      "id": "3f5f0cd7-8582-42a4-afe7-b3361c7dc333",
+      "name": "Pinecone Vector Store (Excel)",
+      "credentials": {
+        "pineconeApi": {
+          "id": "oa2t00JndPidkVYz",
+          "name": "PineconeApi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "internal_metric_row"
+              },
+              {
+                "name": "week_start_date",
+                "value": "={{ $json.Week_Start_Date || $json.week_start_date || \"\" }}"
+              },
+              {
+                "name": "product",
+                "value": "={{ $json.Product || $json.product || $json.Product_Name || \"\" }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -6640,
+        64
+      ],
+      "id": "f89b4221-dd43-4c27-958b-a938424100b1",
+      "name": "Default Data Loader (Excel)"
+    },
+    {
+      "parameters": {
+        "chunkSize": 200,
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -6544,
+        272
+      ],
+      "id": "56316a35-88ff-4139-9e71-e879a38d785b",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "## Internal Finance Ingestion\n\n**Goal:** Ingest NovaCart internal finance data (spreadsheets + internal docs) into Pinecone.\n",
+        "height": 736,
+        "width": 1952
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -8304,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "4db12166-32a8-40e3-a4ae-3badd1169221",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -6160,
+        -32
+      ],
+      "id": "97f04fa6-e4ac-41ac-a828-546d9ede63d6",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1NG8uCb0PCqjvGPZm0rVJ3hZjSqvJKuz4",
+            "mode": "list",
+            "cachedResultName": "ExternalResources_ND",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1NG8uCb0PCqjvGPZm0rVJ3hZjSqvJKuz4"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -5952,
+        -32
+      ],
+      "id": "c7d8a51d-efe4-4261-b75f-b0501aaec30a",
+      "name": "Search files and folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kCxz1tftU9GbKPV5",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -5744,
+        -32
+      ],
+      "id": "7b1c979a-0269-4b75-aa19-41bc139c5c6a",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kCxz1tftU9GbKPV5",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "w2-external",
+          "mode": "list",
+          "cachedResultName": "w2-external"
+        },
+        "options": {
+          "pineconeNamespace": "external"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -5536,
+        -32
+      ],
+      "id": "f5ff4aa7-ac2a-40a9-b4e5-6bcbe5c37cd2",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "oa2t00JndPidkVYz",
+          "name": "PineconeApi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "external_report"
+              },
+              {
+                "name": "drive_file_id",
+                "value": "={{ $json.id }}"
+              },
+              {
+                "name": "file_name",
+                "value": "={{ $json.name }}"
+              },
+              {
+                "name": "drive_url",
+                "value": "={{ $json.webViewLink || $json.alternateLink || $json.url || \"\" }}"
+              },
+              {
+                "name": "mime_type",
+                "value": "={{ $json.mimeType }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -5408,
+        176
+      ],
+      "id": "2a21304c-23c7-424d-873c-b5a85da62880",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "chunkSize": 200,
+        "chunkOverlap": 20,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -5328,
+        384
+      ],
+      "id": "3dc39ee4-9a84-466a-a820-708f1c9636d6",
+      "name": "Recursive Character Text Splitter1"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -4992,
+        96
+      ],
+      "id": "94ebfb3e-2b98-4649-8b6f-5117c6889bae",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## External PDF Ingestion\n\n**Goal:** Ingest external market report PDFs into Pinecone.\n\n",
+        "height": 640,
+        "width": 1472
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -6288,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "efdd3246-6b53-4f37-9742-3743242bb774",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -4720,
+        112
+      ],
+      "id": "9f87ec85-e447-4fd3-8a63-870cc2e0686e",
+      "name": "Schedule Trigger2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compute previous calendar month (reporting period)\nconst now = new Date();\nconst firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);\nconst lastOfPrevMonth = new Date(firstOfThisMonth.getTime() - 1);\n\nconst reportYear = lastOfPrevMonth.getFullYear();\nconst reportMonthIndex = lastOfPrevMonth.getMonth(); // 0-11\nconst reportMonth = reportMonthIndex + 1; // 1-12\n\nconst monthNames = [\n  'January','February','March','April','May','June',\n  'July','August','September','October','November','December'\n];\n\nconst reportMonthName = monthNames[reportMonthIndex];\n\nconst periodStart = new Date(reportYear, reportMonthIndex, 1);\nconst periodEnd = new Date(reportYear, reportMonthIndex + 1, 0);\n\nconst fmt = (d) => d.toISOString().slice(0, 10);\n\nreturn [{\n  json: {\n    generated_at: now.toISOString(),\n    report_year: reportYear,\n    report_month: reportMonth,\n    report_month_name: reportMonthName,\n    period_start: fmt(periodStart),\n    period_end: fmt(periodEnd)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4528,
+        112
+      ],
+      "id": "69f09e97-9345-4281-a7cd-82a32f39bc8e",
+      "name": "Set Reporting Period"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the monthly reporting request for the AI Agent\nconst meta = $json;\n\nconst chatInput = `Create the **Monthly Financial Standing Report** for NovaCart for **${meta.report_month_name} ${meta.report_year}** (period ${meta.period_start} to ${meta.period_end}).\\n\\n` +\n`Requirements:\\n` +\n`1) Use the Internal Finance vector store tool to pull internal performance (sales, units, revenue, margins, anomalies) for the month.\\n` +\n`2) Use the External Market Reports vector store tool to pull market trends, competitor moves, macro conditions, and any relevant category insights.\\n` +\n`3) Correlate internal performance with external conditions. Explicitly call out what likely drove results.\\n` +\n`4) Provide a clear narrative plus tables where appropriate.\\n` +\n`5) Output MUST be valid HTML (no Markdown, no code fences).\\n\\n` +\n`Focus on decision-useful insights for executives. If any key data is missing, state assumptions and data gaps clearly.`;\n\nconst sessionId = `monthly_finance_report_${meta.report_year}_${String(meta.report_month).padStart(2,'0')}`;\n\nreturn [{ json: { ...meta, sessionId, chatInput, text: chatInput } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4320,
+        112
+      ],
+      "id": "655f450f-e5b8-445c-a124-f8f1f3a2431b",
+      "name": "Build Report Request"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a senior finance & strategy analyst writing for NovaCart executives.\n\nYou MUST:\n- Use BOTH tools at least once: (1) Internal Finance Vector Store Tool and (2) External Market Reports Vector Store Tool.\n- Ground all key claims in retrieved evidence.\n- If evidence is insufficient for a claim, say so explicitly.\n\nOutput requirements:\n- Return a SINGLE HTML string only (no Markdown, no code fences).\n- Use simple inline CSS for email readability.\n- Structure the report with these sections:\n  1) Title + reporting period\n  2) Executive Summary (3–6 bullets)\n  3) KPI Dashboard (table)\n  4) Performance Deep Dive (by product/category and any available dimensions)\n  5) Market Context (external trends)\n  6) Drivers & Correlations (internal vs external)\n  7) Risks, Opportunities, Recommendations (bullets)\n  8) Sources (list the retrieved sources with file_name and drive_url when available)\n\nWhen citing, include the source in parentheses, e.g. (Source: <file_name> <drive_url>)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -4112,
+        112
+      ],
+      "id": "aaee3be2-2e53-450b-aed3-fbda820232e5",
+      "name": "AI Finance Reporting Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -4256,
+        320
+      ],
+      "id": "49b65852-8d90-449f-ba2b-f1d6ef786fdc",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to retrieve NovaCart INTERNAL product performance data (sales metrics, units, revenue, margins, anomalies, operational notes) for the requested month.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "w2-internal",
+          "mode": "list",
+          "cachedResultName": "w2-internal"
+        },
+        "topK": 12,
+        "options": {
+          "pineconeNamespace": "internal"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -4096,
+        352
+      ],
+      "id": "3a97d96e-1b0a-454f-b826-89989b9c0a35",
+      "name": "Pinecone Tool - Internal",
+      "credentials": {
+        "pineconeApi": {
+          "id": "oa2t00JndPidkVYz",
+          "name": "PineconeApi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to retrieve insights from EXTERNAL market report PDFs (industry trends, competitor moves, macro signals, forecasts) relevant to NovaCart's performance.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "w2-external",
+          "mode": "list",
+          "cachedResultName": "w2-external"
+        },
+        "topK": 12,
+        "options": {
+          "pineconeNamespace": "external"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -3792,
+        336
+      ],
+      "id": "f237fd05-d23e-4fbb-bdbd-2a82e49757a0",
+      "name": "Pinecone Tool - External",
+      "credentials": {
+        "pineconeApi": {
+          "id": "oa2t00JndPidkVYz",
+          "name": "PineconeApi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -4016,
+        560
+      ],
+      "id": "f16d28b9-6094-4a76-bbee-cf87168e5605",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare email payload (compatible with n8n Code node v2)\n\n// 1) Pull the reporting period metadata from the earlier node\nconst metaItems = $items('Set Reporting Period');\nconst meta = (metaItems?.[0]?.json) ?? {};\n\n// 2) The AI Agent output is the input to THIS node\nconst agentOut = $input.first().json;\n\n// Try common output fields (Agent nodes vary by version/config)\nlet html =\n  agentOut.output ??\n  agentOut.text ??\n  agentOut.response ??\n  agentOut.answer ??\n  agentOut.result ??\n  agentOut;\n\n// Ensure it's a string\nif (typeof html !== 'string') {\n  html = JSON.stringify(html, null, 2);\n}\n\n// Strip accidental Markdown code fences if the model wrapped HTML\nhtml = html.replace(/^```(?:html)?\\s*/i, '').replace(/\\s*```$/i, '');\n\n// If it doesn't look like HTML, wrap in <pre> so the email still renders legibly\nif (!/<[a-z][\\s\\S]*>/i.test(html)) {\n  const escape = (s) => s\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n  html = `<pre style=\"white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;\">${escape(html)}</pre>`;\n}\n\nconst month = meta.report_month_name ?? '';\nconst year = meta.report_year ?? '';\nconst subject = `NovaCart Monthly Financial Standing Report — ${month} ${year}`.trim();\n\nreturn [{\n  json: {\n    ...meta,\n    report_subject: subject,\n    report_html: html\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3760,
+        112
+      ],
+      "id": "8d5e8dde-079d-4d49-8d9f-163ed82afdb4",
+      "name": "Prepare Email"
+    },
+    {
+      "parameters": {
+        "sendTo": "niteeshkd@yahoo.com",
+        "subject": "={{ $json.report_subject }}",
+        "message": "={{ $json.report_html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -3552,
+        112
+      ],
+      "id": "8183dad5-8d89-4c20-94db-0ffbb23d5b56",
+      "name": "Send a message",
+      "webhookId": "68fb4777-fa6d-4f4d-8fc4-23d8ebf1713d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3TXCRnRofInA8jKb",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Monthly Financial Standing Report (Email)\n\n**This workflow generates the report and emails it.**\n\n### Before activating:\n1) Run both ingestion workflows at least once (internal + external).\n2) In **Pinecone Tool - Internal** and **Pinecone Tool - External**, confirm the index is `novacart-finance-assignment` and namespaces are `internal` / `external`.\n3) In **Send Email**, set:\n   - From Email\n   - To Email(s)\n   - SMTP credentials\n4) In **Schedule Trigger**, set it to run on the **1st of every month** (choose your timezone).\n\nThen activate the workflow.",
+        "height": 1008,
+        "width": 1600
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4752,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "86cd942d-0347-4d72-b371-ed6e35f05fcc",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extract from File (XLSX)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pinecone Vector Store (docs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store (docs)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter (Docs)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store (docs)",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store (Excel)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File (XLSX)": {
+      "main": [
+        [
+          {
+            "node": "Format Rows to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Rows to Text": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store (Excel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader (Excel)": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store (Excel)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader (Excel)",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders1": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Set Reporting Period",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Reporting Period": {
+      "main": [
+        [
+          {
+            "node": "Build Report Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report Request": {
+      "main": [
+        [
+          {
+            "node": "AI Finance Reporting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Finance Reporting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Tool - Internal": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Finance Reporting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Tool - External": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Finance Reporting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Tool - Internal",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Tool - External",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Finance Reporting Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0a1965e4-5666-4ecd-bb01-e38d69be3513",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "amEba630fInJ5F58",
+  "tags": []
+}

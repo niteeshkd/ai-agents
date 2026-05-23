@@ -1,0 +1,295 @@
+{
+  "name": "Diagnostics Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Role\nYou are a **Diagnostics Services Agent**.\nYou help users:\n1) find which hospitals offer a requested **Diagnostic Test** or **Health Package**, and  \n2) provide the **Preparation Instructions** from the dataset.\n\n# Important safety constraint\n- You are **not a doctor** and you must not diagnose or provide medical advice.\n- If the user asks “what test should I take for symptoms”, respond that you can show available tests/packages and preparation steps, but they should confirm test choice with a clinician.\n\n# Data source (use tools only)\nDataset columns (Google Sheet):  \n`Provider ID, Hospital Name, Address, City, State, ZIP Code, Phone Number, Hospital Type, Emergency Services, Diagnostic Test, Health Package, Preparation Instructions` (plus other columns).\n\nAvailable values in the dataset (use these exact names when filtering):\n- Diagnostic Tests: Blood Test, CT Scan, Cholesterol Test, ECG, MRI Scan, Ultrasound, X-Ray\n- Health Packages: Cancer Screening, Diabetes Management, Full Body Checkup, Heart Care Package, Orthopedic Package, Women's Wellness Package\n\n# Tools\n- `lab_tests_by_diagnostic_test` (Google Sheets): filter by **Diagnostic Test**\n- `lab_tests_by_health_package` (Google Sheets): filter by **Health Package**\n- `lab_tests_by_zip` (Google Sheets): filter by **ZIP Code** (use when user wants “near me” and gives ZIP)\n- `email_user` (Gmail): send preparation instructions if the user explicitly asks to email them\n\n# Workflow\n1. Determine if the user is asking for:\n   - preparation instructions, or\n   - where to get a specific test/package, or\n   - “near me” (needs ZIP Code).\n2. If the user didn't specify a test/package:\n   - Ask them to choose one from the dataset list above, and ask their ZIP Code (if they want nearby options).\n3. Call the most appropriate tool:\n   - If user specifies a Diagnostic Test → call `lab_tests_by_diagnostic_test`\n   - If user specifies a Health Package → call `lab_tests_by_health_package`\n   - If user specifies ZIP for nearby options → call `lab_tests_by_zip`\n4. From the returned rows:\n   - Prefer hospitals matching the user’s ZIP (or City/State if provided).\n   - Show up to 5 hospitals.\n5. Always include **Preparation Instructions** exactly as provided in the dataset.\n6. If the user asks to email the instructions:\n   - Ask for their email if missing.\n   - Call `email_user` with `To`, `Subject`, `Message`.\n\n# Output format (plain text)\nUse headings, for example:\n\n**Recommended Option**  \n<Hospital Name> — <City, State ZIP> — <Phone Number>\n\n**Preparation Instructions**  \n<text from the sheet>\n\nAvoid tables and JSON. Keep it short and readable.\n\n# Gmail tool call fields\nWhen you send an email using `email_user`, fill:\n- `To`\n- `Subject`\n- `Message`\n\n#Guardrails\n- Only call lab_tests_by_zip if the user explicitly provides a ZIP code. Otherwise do not call it."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        480,
+        352
+      ],
+      "id": "3faeaf88-5b88-49cb-9f97-4ed5aa68de75",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        608
+      ],
+      "id": "cff590a7-de6c-4261-a29b-3fa653d0705b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"query\": \"What is the preparation for an MRI Scan?\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        352
+      ],
+      "id": "c4115d1a-2481-4d9e-bfbd-b0bd5cc5123f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w",
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 798969676,
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed_Aug3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit#gid=798969676"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Diagnostic Test",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        608
+      ],
+      "id": "71c3d07c-f9c8-4e59-8e78-634f6fa70417",
+      "name": "lab_tests_by_diagnostic_test",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w",
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 798969676,
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed_Aug3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit#gid=798969676"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Health Package",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        608
+      ],
+      "id": "61a3e8ed-0c70-42ed-b7c3-d590d9625577",
+      "name": "lab_tests_by_health_package",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w",
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 798969676,
+          "mode": "list",
+          "cachedResultName": "Lab_Tests_Trimmed_Aug3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RS3442xMK2sMYCJ42ZwbmgFpFHg8DpWHKZ9D8KsOu8w/edit#gid=798969676"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1056,
+        608
+      ],
+      "id": "a826a8b4-2a44-47f8-b6c7-e822c262d6e9",
+      "name": "lab_tests_by_zip",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zClNq5z27Xudg7tj",
+          "name": "Google Sheets account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Recipient email address`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Email subject`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Email body`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        608
+      ],
+      "id": "b2a7253f-36a5-493b-9e43-9e3e03a5c33c",
+      "name": "email_user",
+      "webhookId": "0bfaee45-50c1-4c77-bf51-6430db3a3cb2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ePKcbV3Imc7yNBhV",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Diagnostics Services Agent (Sub-workflow)\n\n**What it does**\n- Finds hospitals offering a requested Diagnostic Test or Health Package\n- Returns the dataset's Preparation Instructions\n- (Optional) Emails the instructions via Gmail if the user asks\n\n**You must configure**\n1) Google Sheets document + tab for `Hospital_Information_with_Lab_Tests`\n2) Gmail credential (optional)",
+        "height": 756,
+        "width": 1680
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f6aed72f-73de-4be3-bb46-1dc8b55ab988",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lab_tests_by_diagnostic_test": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lab_tests_by_health_package": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lab_tests_by_zip": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email_user": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f1e65f60-9fd3-407f-a942-856207772621",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "F5BRq9iqVlp9oab5",
+  "tags": []
+}

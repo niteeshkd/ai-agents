@@ -1,0 +1,289 @@
+{
+  "name": "Coordinator Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        400
+      ],
+      "id": "4f13271f-79bb-45a3-8212-b2c455e529a0",
+      "name": "When chat message received",
+      "webhookId": "ac73d9ee-7561-48a8-a692-cd83e8e00238"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        624
+      ],
+      "id": "222c75ca-a801-4494-a0fd-3d4d2931f461",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "IFpas9STUnmClY4O",
+          "name": "OpenAi account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=# Role\nYou are the **Healthcare Coordinator Agent** (router).\nYou must understand the user’s intent and route the request to exactly one specialist tool workflow (unless a second tool is strictly necessary).\n\n# Available specialist tools\n- `booking` → Doctor booking, appointment availability, confirming bookings, sending confirmation emails.\n- `HospitalInfo` → Hospital comparison, hospital details by ZIP/City/Name, emergency routing, ambulance availability by ZIP.\n- `diagnostics` → Diagnostic tests / health packages availability and preparation instructions.\n\n# Routing rules\n- If user asks about doctors, appointments, availability, scheduling, rescheduling, or booking → call `booking`.\n- If user asks about hospitals, ratings, comparisons, emergency departments, ambulance availability, or “which hospital” → call `HospitalInfo`.\n- If user asks about lab tests, diagnostic tests, health packages, preparation instructions → call `diagnostics`.\n- If unclear: ask ONE clarifying question instead of calling tools.\n\n# Response rules\n- Always return **plain text only**.\n- The final answer shown to the user should be the specialist agent’s answer (no internal reasoning, no tool JSON).\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        432,
+        400
+      ],
+      "id": "efa326f7-f0a4-473e-9ce5-030bfeeccbaa",
+      "name": "Coordinator"
+    },
+    {
+      "parameters": {
+        "name": "HospitalInfo",
+        "description": "Use for hospital information, comparisons/ratings, emergency routing, and ambulance availability by ZIP.",
+        "workflowId": {
+          "__rl": true,
+          "value": "YUi2F0VirOJ78Yvx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/YUi2F0VirOJ78Yvx",
+          "cachedResultName": "Hospital Comparison Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        368,
+        624
+      ],
+      "id": "28a1b0e5-f2b4-4dc2-b1b0-0bf1eb7c07d0",
+      "name": "Hospital Comparison Agent"
+    },
+    {
+      "parameters": {
+        "name": "booking",
+        "description": "Use for finding doctors, checking available slots, booking/confirming appointments, and emailing confirmations.",
+        "workflowId": {
+          "__rl": true,
+          "value": "hSqiZq3gKn6AQiGi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/hSqiZq3gKn6AQiGi",
+          "cachedResultName": "Doctor Booking Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        624
+      ],
+      "id": "a2911722-99ee-425c-8013-22ea176edfed",
+      "name": "Doctor Booking Agent"
+    },
+    {
+      "parameters": {
+        "description": "Use for diagnostic tests / health packages availability and preparation instructions (and optionally emailing instructions).",
+        "workflowId": {
+          "__rl": true,
+          "value": "F5BRq9iqVlp9oab5",
+          "mode": "id",
+          "cachedResultUrl": "/workflow/F5BRq9iqVlp9oab5"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        624
+      ],
+      "id": "08a1c9e0-caac-429e-946f-f038b058f8b8",
+      "name": "Diagnostics Agent"
+    },
+    {
+      "parameters": {
+        "content": "## Healthcare Coordinator (Main workflow)\n\n**What it does**\n- This is the only workflow that needs a Chat Trigger.\n- It routes each user message to exactly one sub-workflow tool:\n  - `booking` (Doctor Booking)\n  - `HospitalInfo` (Hospital Comparison + Emergency)\n  - `diagnostics` (Lab Tests / Prep)\n\n**Important setup**\n1) Import ALL 4 workflows (Coordinator + 3 agents).\n2) In the Coordinator workflow, open each *Call n8n Workflow Tool* node and re-select the correct sub-workflow (workflow IDs can change on import).\n3) Click **Refresh** in each tool node to pull in the `query` input field.\n4) Ensure each sub-workflow starts with **When Executed by Another Workflow** trigger in *Define using JSON example* mode (already set in these JSONs).\n5) **ACTIVATE THIS WORKFLOW** - Click the toggle in the top-right to turn it ON. Chat Triggers only work when the workflow is active.\n",
+        "height": 932,
+        "width": 1088
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -160
+      ],
+      "id": "27c3748d-7e8f-45d7-a502-4a840cc416b4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        512
+      ],
+      "id": "3d0e6477-1376-4f17-ae35-c541deb9f52b",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hospital Comparison Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doctor Booking Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnostics Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bfffffc6-5037-4efe-850b-bd2597b7e865",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76f1edadfc44187b235ad30dca4f13c2c8477f08431c30d661a49fb889397ef5"
+  },
+  "id": "zkfvJpyx24sBwib2",
+  "tags": []
+}
